@@ -1,0 +1,88 @@
+# SFR Ramadan v3.2.1 — Pengurusan Program Ramadan
+Surau Flora Rosa · Presint 11, Putrajaya. React + TypeScript + Vite, PWA offline dengan data dan gambar dalam browser. Sistem beroperasi secara lokal; tiada backend, login admin berasingan atau penyelarasan antara peranti. 
+
+## Pemasangan dan naik taraf
+Node.js 22.18+ disarankan.
+```bash
+npm ci
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+1. **Eksport JSON backup versi sebelumnya terlebih dahulu.**
+2. Gantikan isi folder root repositori sedia ada dengan source ini (termasuk folder .github). Kekalkan URL/origin yang sama untuk mengekalkan localStorage. Key storan asal `sfr-kuliah-v1` dikekalkan. Backup V1–V4 boleh dibaca; nama fail backup baharu bertarikh (format deduplikasi serasi). Gambar dan data kuliah bulanan lama kekal diarkibkan.
+3. Jika GitHub Pages: push ke main; Settings > Pages > Source GitHub Actions. Workflow disediakan. Jangan commit data asal, backup atau gambar sulit.
+4. iPhone/iPad: buka production dalam Safari > Share > Add to Home Screen. PWA boleh beroperasi offline selepas service worker cache aset. Reka bentuk gelap responsif, kalendar penuh kekal menggunakan hijau/kuning/putih seperti versi lama.
+5. Jika URL/peranti berubah, guna Backup > Restore. Data tidak diselaraskan antara peranti.
+
+## Menu
+- Jadual Ramadan: kalendar dan editor jadual harian; program khas/manual seperti Khatam Al-Quran, catatan tazkirah, tugasan berulang. Klik Poster hari ini atau Eksport poster jadual A4.
+- Petugas: nama, gambar, carian, peranan berbilang, edit profil.
+- Saguhati: dashboard mengikut peranan dengan kadar individu, jumlah sesi daripada jadual dan status.
+- Poster: penjana poster harian dan jadual A4.
+- Tetapan: mula Ramadan, 29/30 hari, kadar lalai, muat naik/buang logo rasmi untuk poster.
+- Backup: eksport/pulih JSON dan backup Google Drive melalui OAuth (perlu konfigurasi sendiri).
+
+## Saguhati
+Empat subseksyen utama: Imam Terawih, Bilal Terawih, Imam Qiamullail, Penceramah Kuliah Subuh. Tazkirah Terawih dan Kuliah Lain turut dikekalkan sebagai subseksyen tambahan. 
+- Setiap individu mempunyai kadar bagi setiap peranan. Isi kadar setiap sesi kemudian keluar daripada medan (blur) untuk simpan. Sesi dikira daripada tugasan aktif, bukan input manual. Contoh: kadar RM150 × 2 sesi = RM300.
+- Tanda selesai (hijau) untuk semua sesi dalam peranan itu selepas bayaran sebenar. Tanda belum (merah) menetapkan semula jumlah bayaran rekod aktif kembali RM0 selepas pengesahan. Petugas tanpa sesi mempunyai status neutral Tiada tugasan. Kadar kosong bukan RM0. Kadar RM0 bermaksud tiada bayaran diperlukan dan dikira selesai.
+- Kadar berbeza daripada versi lama ditunjukkan sebagai bercampur; isi kadar yang seragam untuk semua sesi. Sistem menyekat kadar yang lebih rendah daripada jumlah yang telah direkodkan untuk mana-mana sesi. Bayaran separa lama dipelihara dan statusnya Belum sehingga diselesaikan.
+- Tugasan baharu menggunakan kadar individu bagi role yang sama, atau kadar lalai jika tiada kadar individu / sesi lama. Tambahan tugasan dengan kadar positif menetapkan status kumpulan kepada Belum.
+- Tarikh bayaran terakhir dan rujukan tidak dipaparkan atau dieksport di dashboard; medan sejarah kekal dalam backup demi keserasian. CSV ringkasan memaparkan nama, peranan, kadar, bilangan, jumlah dan status.
+- Tiada transaksi wang automatik. Dashboard merupakan rekod dalaman, bukan pembayaran sebenar.
+
+## Import jadual: GANTIKAN (bukan merge)
+Pada Jadual Ramadan > Import jadual, pilih .xlsx/.csv/.tsv (had 10 MB), Google Sheets (pautan tab yang boleh dibaca), atau tampal data. Fail Excel dengan lembaran Jadual Ramadan diutamakan.
+- Jika data sah dan tiada konflik, jadual **terus diganti** tanpa klik tambahan. Semua hari, tugasan, catatan kosong menggantikan data lama; profil, gambar, kadar individu dan bayaran bagi tugasan yang sama (nama, peranan, hari) dikekalkan.
+- Jika ada hari hilang, tarikh tak sepadan, lajur peranan/catatan yang berisi sebelum ini tetapi tiada dalam fail, pendua, lembaran ambigu, atau tugasan berbayar akan dikeluarkan, sistem memaparkan semakan. Admin lokal mesti tandakan kelulusan dan klik Lulus & ganti jadual. Baris tidak sah dilangkau, pendua sama disatukan; beberapa individu berlainan bagi peranan/hari sama dibenarkan. Tiada nama/tarikh sah langsung = disekat sepenuhnya.
+- Setiap import berjaya menyimpan satu snapshot keadaan sebelum import, termasuk saguhati lama yang dikeluarkan; gunakan Pulihkan jadual sebelum import untuk undo. Undo turut mengembalikan rekod lain kepada keadaan snapshot, jadi backup sebelum undo jika perlu. Snapshot sebelumnya ditindih apabila import baharu berjaya.
+- Fail .xls lama perlu disimpan semula sebagai .xlsx. Jika Google Sheets dihalang akses/CORS, muat turun Excel/CSV atau salin-tampal; jangan ubah privasi sheet.
+- Lajur disokong: Bil. Ramadan | Tarikh Hijrah | Tarikh Masihi | Hari | Imam | Program Tazkirah & Kuliah | Bilal | Qiamullail | Kuliah Subuh | Tazkirah Terawih | Kuliah Lain | Catatan Tazkirah Terawih. Lajur Program Tazkirah & Kuliah ialah teks program/catatan, bukan nama penceramah automatik. Asingkan beberapa nama dengan /, ; atau baris baru. Tiada import transaksi saguhati dari lembaran lain.
+
+## Poster A4 landscape
+Poster harian menggunakan template Ihya Ramadan biru malam/emas, tajuk besar, foto petugas, lencana 1448H/2027M serta tarikh / hari. Pilihan hijau klasik juga tersedia, dan digunakan secara automatik jika melebihi enam petugas. Poster jadual menggunakan gaya kalendar putih, hijau zamrud dan emas seperti rujukan SFR, dengan tajuk besar, gambar bulat, hari Ahad–Sabtu, angka Ramadan serta tarikh Masihi. Muat naik logo rasmi di Tetapan. Gunakan foto PNG/WebP berlatar telus jika mahu gaya cutout; aplikasi tidak membuang latar secara automatik.
+- **Poster harian:** pilih hari dan semak program (Solat Terawih, Kuliah Subuh, Qiamullail, Tazkirah, Kuliah Lain, Program Khas). Imam / bilal / penceramah diambil daripada jadual dan gambar direktori. Program khas manual diambil daripada catatan. Nama hari terawih berdasarkan konvensyen hari yang dipilih pada jadual sedia ada — semak khususnya Pra-Ramadan/malam pertama sebelum edaran.
+- **Poster jadual:** seluruh bulan termasuk Pra-Ramadan dengan penjajaran hari sebenar Ahad–Sabtu, atau kelompok sehingga 7 hari dengan gambar lebih besar. Penanda hijau/kuning/putih untuk status imam dan bilal, merah untuk tazkirah dan jalur ungu 21 hingga akhir Ramadan. Semua tugasan dipaparkan setakat boleh dimuatkan. Eksport disekat jika ada nama/catatan terpotong; pilih julat 7 hari atau program harian. 
+- Klik Jana pratonton poster dahulu, kemudian Muat turun PNG (2970 × 2100 px) atau PDF (297 × 210 mm A4). Tiada data saguhati pada poster. Inisial menggantikan gambar yang tiada, dan peranan belum ditugaskan ditandakan jelas.
+- Logo sebenar perlu dimuat naik oleh admin jika belum tersimpan; tiada logo rasmi direka.
+
+## Tarikh
+Tarikh lalai rujukan asal `Jadual_Ramadan_2027_1448H.xlsx`: 1 Ramadan 8 Feb 2027, 30 Ramadan 9 Mac, Pra-Ramadan 7 Feb; Nuzul Al-Quran 24 Feb (17 Ramadan). Tertakluk pengisytiharan rasmi. Slot malam mengikut tarikh dalam jadual sedia ada, tidak dianjak automatik.
+
+## Status pengesahan
+- 15 ujian unit lulus (termasuk ujian Drive dengan respons API tiruan) (tarikh, keserasian backup, dashboard saguhati/rate per peranan, status, penggantian import dan konflik, program poster).
+- Build TypeScript, Vite dan PWA lulus.
+- Fail Excel rujukan sebenar dan fixture berisi nama rekaan diuji dengan adapter XML Node; browser produksi menggunakan DOMParser asal.
+- Poster harian, seluruh Ramadan dan 7 hari diuji melalui renderer Canvas Node dengan data/gambar ujian, 2970 × 2100 px. 
+- Ujian browser end-to-end, pemasangan iPhone/iPad dan import terus URL Google Sheets belum disahkan kerana browser lokal tidak tersedia. Tiada deployment production dilakukan.
+
+## Backup Google Drive
+Backup adalah salinan manual, bukan pangkalan data bersama / sync masa nyata. Gunakan akaun rasmi Gmail surau yang mempunyai akses kepada fail: semua rekod petugas, gambar, jadual, saguhati, logo dan arkib lama termasuk dalam salinan. Jangan kongsi fail secara umum. Simpan eksport JSON lokal sebagai salinan tambahan.
+
+### Konfigurasi sekali sahaja
+1. Dengan akaun Google rasmi surau, buka [Google Cloud Console](https://console.cloud.google.com/), buat/pilih projek Google Cloud dan aktifkan [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com).
+2. Google Auth Platform: sediakan Branding, Audience dan Data Access untuk aplikasi. Jika menggunakan Gmail biasa, pilih External; semasa status Testing, masukkan Gmail surau sebagai Test user. Untuk Google Workspace, Internal hanya sesuai jika semua pengguna berada dalam organisasi tersebut. Tambah scope `https://www.googleapis.com/auth/drive.file` (akses fail yang dibuat oleh aplikasi), serta openid dan email untuk pengesahan alamat akaun.
+3. Clients > Create client > Web application. Pada Authorized JavaScript origins, masukkan origin website sebenar, misalnya `https://surauflorarosa.github.io` (tanpa path repositori). Untuk pembangunan, masukkan origin tepat yang digunakan, misalnya `http://localhost:5173` atau `http://localhost:4173`. Tiada redirect URI diperlukan untuk model token popup. Jangan masukkan atau commit client secret, refresh token atau kata laluan.
+4. Salin **OAuth Client ID** yang berakhir dengan `.apps.googleusercontent.com`. Buka SFR Ramadan > Backup > Konfigurasi Google OAuth, alamat Gmail rasmi `surauflorarosa@gmail.com` telah diisi secara lalai; masukkan Client ID tersebut dan simpan. Jika telah ada konfigurasi tempatan, pastikan e-mel tersebut betul. ID ini bukan secret; konfigurasi disimpan secara lokal, ulang konfigurasi yang sama pada peranti lain. Gunakan OAuth project dan client ID yang sama untuk akses fail backup terdahulu.
+5. Tekan Hubungkan Gmail surau, pilih akaun rasmi, beri kebenaran yang diminta. Jika popup gagal pada PWA iPhone, buka URL biasa dalam Safari/Chrome (bukan browser dalam aplikasi lain).
+6. Klik Simpan backup ke Drive dan sahkan. Setiap klik menghasilkan fail JSON bertarikh baharu (tiada timpa fail lama). Pilih Pulihkan pada fail dikehendaki, sahkan penggantian data lokal. Sebelum pulih, eksport backup keadaan semasa. Boleh buka Google Drive biasa untuk melihat fail JSON.
+7. Token akses hanya dalam memori sesi tab; sambung semula selepas token tamat atau aplikasi ditutup. Putuskan sesi hanya membuang sesi dalam aplikasi, bukan membatalkan akses Google; jika perlu, batalkan menerusi tetapan keselamatan akaun Google. Tiada token, kata laluan atau Client ID dimasukkan dalam fail backup data. Tiada auto-upload dan tiada login admin berasingan.
+
+Rujukan rasmi:
+- https://developers.google.com/identity/oauth2/web/guides/use-token-model
+- https://developers.google.com/workspace/drive/api/guides/api-specific-auth
+- https://developers.google.com/workspace/drive/api/guides/manage-uploads
+
+**Status ujian:** Ujian unit mensimulasikan Drive API (semakan e-mel, akses, senarai, upload kecil/besar dan pemulihan). Sambungan live ke akaun rasmi belum diuji, kerana Client ID dan persetujuan akaun sebenar belum diberikan. Operasi backup Drive memerlukan Internet.
+
+## Perubahan v3.2.0
+- Poster jadual A4 dikemas kini kepada gaya kalendar yang dirujuk, menggunakan foto sebenar daripada direktori petugas dan logo daripada Tetapan. Maklumat bank/QR daripada gambar contoh tidak disalin.
+- Akaun Gmail rasmi surau telah dipraisi. OAuth Client ID, persetujuan Google dan ujian sambungan sebenar masih diperlukan.
+
+## Hotfix macOS v3.2.1
+- Komponen UI `DriveBackupView.tsx` mempunyai nama berbeza daripada helper `driveBackup.ts`; import tidak lagi bertembung pada filesystem case-insensitive.
+- Vite mengimbas `index.html` sahaja untuk dependency optimization.
+- Jika Finder mencipta salinan seperti `index 2.html`, alihkan salinan itu ke folder backup di luar projek. Apabila upgrade, ekstrak ZIP ke folder kosong dahulu, jangan pilih Keep Both untuk fail source. Kekalkan folder .git bagi workflow repositori asal.
+- Gunakan origin/port yang sama (contoh http://localhost:5173) untuk akses localStorage sedia ada. Hentikan dev server lama menggunakan Ctrl+C sebelum menjalankan yang baharu.

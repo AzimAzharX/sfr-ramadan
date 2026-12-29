@@ -35,7 +35,7 @@ test('calendar prioritizes imam and bilal and independently flags nights and taz
  assert.equal(dayStatus(r,21).status,'complete');
  assert.equal(dayStatus(r,21).tazkirah,true);
  assert.equal(dayStatus(r,21).lastTen,true);
- assert.equal(dayStatus(r,20).lastTen,false);
+ assert.equal(dayStatus(r,19).lastTen,false);assert.equal(dayStatus(r,20).lastTen,true);assert.equal(dayStatus(r,29).lastTen,true);assert.equal(dayStatus(r,30).lastTen,false);
  assert.equal(dayStatus({...r,tazkirah:{20:'Selepas solat'}},20).tazkirah,true);
  assert.equal(dayStatus({...r,notes:{20:'Tazkirah Terawih — Ustaz A'}},20).tazkirah,true);
  assert.ok(validRamadan(r));
@@ -123,4 +123,30 @@ test('calendar poster aligns Pra-Ramadan and every date to real weekday, with si
  const shorter=schedulePositions({...r,length:29},all.slice(0,30));
  assert.equal(shorter.cells.length,30);
  assert.deepEqual(schedulePositions(r,[]),{rows:0,cells:[]});
+});
+
+import {hijri,terawihNight,dayLabel,repeatedPeople,missingRepeatDays} from '../src/ramadanModel.ts';
+import {parseJakimDates,formatHijri,malaysiaDate} from '../src/jakimDate.ts';
+test('first Terawih on 30 Syaaban, evening labels preserve Gregorian dates',()=>{
+ const r=initialRamadan();
+ assert.equal(hijri(0),'30 Syaaban 1448H');assert.equal(terawihNight(0,30),1);
+ assert.equal(terawihNight(1,30),2);assert.equal(terawihNight(29,30),30);assert.equal(terawihNight(30,30),null);
+ assert.match(dayLabel(0,30),/30 Syaaban.*Malam 1 Ramadan/);
+ assert.equal(dayStatus({...r,length:29},19).lastTen,true);assert.equal(dayStatus({...r,length:29},29).lastTen,false);
+ assert.ok(availablePrograms(r,0).includes('terawih'));assert.ok(!availablePrograms(r,30).includes('terawih'));
+ const parsed=parseSchedule([['Hijrah','Imam'],['30 Syaaban 1448H','Ustaz A']],r);
+ assert.deepEqual(parsed.errors,[]);assert.equal(parsed.rows[0].day,0);
+});
+test('repeated assignments count unique dates and prevent duplicate person/day/role',()=>{
+ let r=initialRamadan();
+ r=applySchedule(r,parseSchedule([['Bil. Ramadan','Imam','Bilal'],['0','Ustaz A','Ustaz A'],['3','Ustaz A',''],['5','Ustaz B','Ustaz B']],r).rows).data;
+ const a=repeatedPeople(r);assert.equal(a.length,1);assert.equal(a[0].count,2);assert.deepEqual(a[0].days.map(d=>d.day),[0,3]);assert.equal(a[0].days[0].roles.length,2);
+ assert.deepEqual(missingRepeatDays(r,a[0].person.id,'Imam Terawih',[0,2,3,7,7,31,-1]),[2,7]);
+ const p={...a[0].person,phone:'0123456789',carPlate:'WXX 1234',avatarPhoto:'data:image/webp;base64,avatar'};
+ r={...r,people:r.people.map(x=>x.id===p.id?p:x)};assert.ok(validRamadan(r));assert.deepEqual(unpack(pack(r)),r);
+});
+test('JAKIM WLY01 dates parse Malay abbreviations and Malaysia date boundary',()=>{
+ const dates=parseJakimDates({zone:'WLY01',status:'OK!',prayerTime:[{date:'29-Dis-2026',hijri:'1448-07-19'},{date:'30-Dec-2026',hijri:'1448-07-20'},{date:'31-Feb-2027',hijri:'1448-09-21'}]});
+ assert.deepEqual(dates,{'2026-12-29':'1448-07-19','2026-12-30':'1448-07-20'});assert.equal(formatHijri(dates['2026-12-29']),'19 Rejab 1448H');
+ assert.equal(malaysiaDate(new Date('2026-12-29T16:01:00Z')),'2026-12-30');assert.throws(()=>parseJakimDates({zone:'WLY02',status:'OK!',prayerTime:[]}));
 });

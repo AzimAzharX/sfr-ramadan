@@ -90,7 +90,7 @@ export function parseSchedule(matrix:string[][],r:RamadanData):ParsedSchedule{
  if(!result.coveredDays.length&&!result.errors.length)result.errors.push('Tiada baris hari Ramadan yang sah untuk import.');
  const missing=Array.from({length:r.length},(_,i)=>i+1).filter(d=>!seenDays.has(d));
  if(missing.length)result.warnings.push('Hari Ramadan yang tiada dalam fail akan dikosongkan: '+missing.join(', ')+'.');
- if(!seenDays.has(0)&&(r.assignments.some(a=>a.day===0)||r.notes[0]||r.tazkirah?.[0]))result.warnings.push('Pra-Ramadan tiada dalam fail dan akan dikosongkan.');
+ if(!seenDays.has(0)&&(r.assignments.some(a=>a.day===0)||r.notes[0]||r.tazkirah?.[0]))result.warnings.push('30 Syaaban tiada dalam fail dan akan dikosongkan.');
  return result;
 }
 const nameKey=(s:string)=>clean(s).toLocaleLowerCase('ms-MY');

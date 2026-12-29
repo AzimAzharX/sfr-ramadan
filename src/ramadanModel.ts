@@ -3,7 +3,7 @@ export const roles = [
   'Penceramah Kuliah Subuh', 'Bilal Terawih', 'Penceramah Kuliah Lain',
 ] as const;
 export type Role = typeof roles[number];
-export type Person = { id: string; name: string; photo: string; roles: Role[]; photoProcessed?: boolean };
+export type Person = { id: string; name: string; photo: string; roles: Role[]; photoProcessed?: boolean; avatarPhoto?:string; phone?:string; carPlate?:string };
 export type Assignment = {
   id: string; day: number; role: Role; personId: string;
   rate: number | null; paid: number; paidDate: string; reference: string;
@@ -22,7 +22,16 @@ export function dateFor(start: string, day: number) {
   return date.toISOString().slice(0,10);
 }
 export const days = (r: RamadanData) => Array.from({length:r.length+1},(_,day)=>day);
-export const hijri = (day:number) => day===0?'Pra-Ramadan (Syaaban 1448H)':day+' Ramadan 1448H';
+export const hijri = (day:number) => day===0?'30 Syaaban 1448H':day+' Ramadan 1448H';
+// A calendar date is unchanged; the following Hijri night starts at Maghrib.
+export const terawihNight=(day:number,length:29|30):number|null=>day>=0&&day<length?day+1:null;
+export const nightLabel=(day:number,length:29|30)=>{const n=terawihNight(day,length);return n===null?'Akhir Ramadan · tertakluk pengisytiharan':'Malam '+n+' Ramadan';};
+export const dayLabel=(day:number,length:29|30)=>hijri(day)+' / '+nightLabel(day,length);
+export const shortDate=(date:string)=>new Date(date+'T12:00:00Z').toLocaleDateString('ms-MY',{day:'numeric',month:'short',timeZone:'UTC'});
+export function repeatedPeople(r:RamadanData){
+ return r.people.flatMap(person=>{const assignments=r.assignments.filter(a=>a.personId===person.id);const uniqueDays=[...new Set(assignments.map(a=>a.day))].sort((a,b)=>a-b);return uniqueDays.length>1?[{person,days:uniqueDays.map(day=>({day,roles:[...new Set(assignments.filter(a=>a.day===day).map(a=>a.role))]})),count:uniqueDays.length}]:[]}).sort((a,b)=>b.count-a.count||a.person.name.localeCompare(b.person.name,'ms'));
+}
+export function missingRepeatDays(r:RamadanData,personId:string,role:Role,selected:number[]){return [...new Set(selected)].filter(d=>Number.isInteger(d)&&d>=0&&d<=r.length&&!r.assignments.some(a=>a.day===d&&a.role===role&&a.personId===personId)).sort((a,b)=>a-b);}
 export const displayDate = (date:string) => new Date(date+'T12:00:00Z').toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 export const money = (sen:number) => new Intl.NumberFormat('ms-MY',{style:'currency',currency:'MYR'}).format(sen/100);
 export function parseAmount(s:string):number|null {
@@ -57,7 +66,7 @@ export function validRamadan(v:unknown, nested=false):v is RamadanData {
     (r.previousImport===undefined||(!nested&&validRamadan(r.previousImport,true)))&&
     (r.personRates===undefined||(r.personRates!==null&&typeof r.personRates==='object'&&Object.values(r.personRates).every(x=>x&&typeof x==='object'&&Object.entries(x).every(([k,v])=>validRole(k as Role)&&(v===null||cash(v))))))&&
     Object.entries(r.rates).every(([k,x])=>validRole(k as Role)&&cash(x))&&Object.values(r.notes).every(str)&&
-    r.people.every(p=>p&&str(p.id)&&str(p.name)&&str(p.photo)&&(p.photoProcessed===undefined||typeof p.photoProcessed==='boolean')&&Array.isArray(p.roles)&&p.roles.every(validRole))&&new Set(r.people.map(p=>p.id)).size===r.people.length&&
+    r.people.every(p=>p&&str(p.id)&&str(p.name)&&str(p.photo)&&(p.photoProcessed===undefined||typeof p.photoProcessed==='boolean')&&(p.avatarPhoto===undefined||str(p.avatarPhoto))&&(p.phone===undefined||str(p.phone))&&(p.carPlate===undefined||str(p.carPlate))&&Array.isArray(p.roles)&&p.roles.every(validRole))&&new Set(r.people.map(p=>p.id)).size===r.people.length&&
     r.assignments.every(a=>a&&str(a.id)&&Number.isInteger(a.day)&&a.day>=0&&a.day<=r.length&&validRole(a.role)&&r.people.some(p=>p.id===a.personId&&p.roles.includes(a.role))&&(a.rate===null||cash(a.rate))&&cash(a.paid)&&a.paid<=(a.rate??0)&&str(a.paidDate)&&str(a.reference))&&
     new Set(r.assignments.map(a=>a.id)).size===r.assignments.length&&new Set(r.assignments.map(a=>a.day+'|'+a.role+'|'+a.personId)).size===r.assignments.length;
 }
@@ -72,7 +81,8 @@ export function dayStatus(r:RamadanData, day:number) {
  const fromNote=/tazkirah\s+(?:solat\s+)?(?:tarawih|terawih)/i.test(note)&&!/(?:tiada|batal|dibatalkan|cancel)\s+(?:program\s+)?tazkirah/i.test(note);
  const tazkirah=items.some(a=>a.role==='Penceramah Tazkirah Terawih')||!!remark||fromNote;
  const status:StaffingStatus=imam&&bilal?'complete':imam||bilal?'partial':'empty';
- return {status,imam,bilal,tazkirah,remark,lastTen:day>=21,label:imam&&bilal?'Lengkap':imam?'Imam sahaja':bilal?'Bilal sahaja':'Kosong'};
+ const night=terawihNight(day,r.length);
+ return {status,imam,bilal,tazkirah,remark,lastTen:night!==null&&night>=r.length-9,label:imam&&bilal?'Lengkap':imam?'Imam sahaja':bilal?'Bilal sahaja':'Kosong'};
 }
 
 export const paymentRoles:Role[]=['Imam Terawih','Bilal Terawih','Imam Qiamullail','Penceramah Kuliah Subuh','Penceramah Tazkirah Terawih','Penceramah Kuliah Lain'];

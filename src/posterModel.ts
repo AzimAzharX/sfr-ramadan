@@ -1,4 +1,4 @@
-import {dateFor,hijri,displayDate,type RamadanData,type Role,type Person,dayStatus} from './ramadanModel.ts';
+import {dateFor,hijri,displayDate,type RamadanData,type Role,type Person,dayStatus,terawihNight} from './ramadanModel.ts';
 export const POSTER_WIDTH=1485,POSTER_HEIGHT=1050;
 export const programOptions=[
  {id:'terawih',label:'Solat Terawih',roles:['Imam Terawih','Bilal Terawih']},
@@ -17,7 +17,7 @@ export const dayEntries=(r:RamadanData,day:number):Entry[]=>{
 };
 export function availablePrograms(r:RamadanData,day:number):ProgramId[]{
  const entries=dayEntries(r,day);
- return programOptions.filter(p=>p.id==='terawih'||p.id==='khas'&&!!r.notes[day]?.trim()||p.id==='tazkirah'&&dayStatus(r,day).tazkirah||entries.some(e=>(p.roles as readonly Role[]).includes(e.role))).map(p=>p.id);
+ return programOptions.filter(p=>p.id==='terawih'&&terawihNight(day,r.length)!==null||p.id==='khas'&&!!r.notes[day]?.trim()||p.id==='tazkirah'&&dayStatus(r,day).tazkirah||entries.some(e=>(p.roles as readonly Role[]).includes(e.role))).map(p=>p.id);
 }
 // Only process people who actually appear on this poster, including old profiles.
 export function posterPhotoTargets(r:RamadanData,c:PosterConfig):Person[]{
@@ -81,15 +81,16 @@ function base(ctx:CanvasRenderingContext2D,logo:CanvasImageSource|undefined,titl
 function footer(ctx:CanvasRenderingContext2D,caption:string){
  ctx.fillStyle=colors.deep;ctx.fillRect(0,1012,POSTER_WIDTH,38);text(ctx,caption,POSTER_WIDTH/2,1021,16,colors.gold,600,'center');
 }
-function dayTitle(day:number){return day===0?'Pra-Ramadan':day+' Ramadan'}
+function dayTitle(day:number){return day===0?'30 Syaaban':day+' Ramadan'}
+function terawihTitle(day:number,length:29|30){const n=terawihNight(day,length);return n===null?'Solat Terawih · Semak Akhir Ramadan':'Solat Terawih Malam Ke-'+n}
 function dailyClassic(ctx:CanvasRenderingContext2D,r:RamadanData,c:Extract<PosterConfig,{mode:'daily'}>,images:Map<string,CanvasImageSource>,logo?:CanvasImageSource){
  const selected=programOptions.filter(p=>c.programs.includes(p.id));const included=selected.flatMap(p=>p.roles as readonly Role[]);
  const actual=dayEntries(r,c.day);const entries:Entry[]=included.flatMap(role=>{const group=actual.filter(e=>e.role===role);return group.length?group:[{role,name:'Belum ditetapkan'}]});
  const terawih=c.programs.includes('terawih');
- const headline=selected.length===1?(selected[0].id==='terawih'?(c.day===0?'SOLAT TERAWIH · PRA-RAMADAN':'SOLAT TERAWIH MALAM KE-'+c.day):selected[0].id==='khas'?'PROGRAM KHAS RAMADAN':selected[0].label.toUpperCase()):'PROGRAM IHYA RAMADAN';
+ const headline=selected.length===1?(selected[0].id==='terawih'?terawihTitle(c.day,r.length).toUpperCase():selected[0].id==='khas'?'PROGRAM KHAS RAMADAN':selected[0].label.toUpperCase()):'PROGRAM IHYA RAMADAN';
  base(ctx,logo,headline,dayTitle(c.day)+' 1448H  •  '+displayDate(dateFor(r.start,c.day)).toUpperCase());
  let overflow=false;
- const intro=selected.map(p=>p.id==='terawih'?c.day===0?'Solat Terawih (Pra-Ramadan)':'Solat Terawih Malam Ke-'+c.day:p.label).join('   •   ');
+ const intro=selected.map(p=>p.id==='terawih'?terawihTitle(c.day,r.length):p.label).join('   •   ');
  const introBlock=block(ctx,intro,POSTER_WIDTH/2,188,1360,25,colors.green,700,2,'center');overflow ||=introBlock.overflow;
  const notes=[c.programs.includes('khas')?r.notes[c.day]?.trim():'',c.programs.includes('tazkirah')?r.tazkirah?.[c.day]?.trim():''].filter(Boolean).join('\n');
  const top=Math.max(238,188+introBlock.height+10);
@@ -204,8 +205,8 @@ function dailyBlue(ctx:CanvasRenderingContext2D,r:RamadanData,c:Extract<PosterCo
  heroText(ctx,gregorian,center,rightY,rightW,60,navy.white,'bold','Arial, sans-serif','center');
  heroText(ctx,weekday,center,rightY+77,rightW,36,navy.gold,'bold','Arial, sans-serif','center');
  ctx.fillStyle='rgba(235,204,136,.7)';ctx.fillRect(rightX+20,rightY+135,rightW-40,2);
- heroText(ctx,c.day===0?'PRA-RAMADAN':c.day+' RAMADAN 1448H',center,rightY+170,rightW,54,navy.white,'bold','Arial, sans-serif','center');
- if(terawih)heroText(ctx,c.day===0?'SOLAT TERAWIH PRA-RAMADAN':'SOLAT TERAWIH · MALAM KE-'+c.day,center,rightY+244,rightW,34,navy.gold,'bold','Arial, sans-serif','center');
+ heroText(ctx,c.day===0?'30 SYAABAN 1448H':c.day+' RAMADAN 1448H',center,rightY+170,rightW,54,navy.white,'bold','Arial, sans-serif','center');
+ if(terawih)heroText(ctx,terawihTitle(c.day,r.length).toUpperCase(),center,rightY+244,rightW,34,navy.gold,'bold','Arial, sans-serif','center');
  let cursor=rightY+(terawih?304:249);
  const other=selected.filter(p=>p.id!=='terawih'&&p.id!=='khas');
  if(other.length){
@@ -272,7 +273,7 @@ function calendarHeading(ctx:CanvasRenderingContext2D,r:RamadanData,days:number[
  heroText(ctx,'Presint 11, Putrajaya',1447,71,280,20,calendarColors.green,'normal','Arial, sans-serif','right');
 }
 function legend(ctx:CanvasRenderingContext2D){
- const list=[{c:colors.green,label:'Imam & bilal lengkap'},{c:'#dfb850',label:'Seorang diisi'},{c:'#ffffff',label:'Kosong'},{c:calendarColors.red,label:'Tazkirah'},{c:calendarColors.purple,label:'Malam 21–akhir'}];
+ const list=[{c:colors.green,label:'Imam & bilal lengkap'},{c:'#dfb850',label:'Seorang diisi'},{c:'#ffffff',label:'Kosong'},{c:calendarColors.red,label:'Tazkirah'},{c:calendarColors.purple,label:'10 malam terakhir'}];
  let x=32;
  for(const item of list){rr(ctx,x,988,14,14,3,item.c,calendarColors.goldLine);text(ctx,item.label,x+20,985,13,colors.ink,600);ctx.font=font(13,600);x+=ctx.measureText(item.label).width+42;}
  text(ctx,'Semua dijemput hadir.',1450,986,16,calendarColors.gold,700,'right');
@@ -288,7 +289,7 @@ function scheduleCell(ctx:CanvasRenderingContext2D,r:RamadanData,d:number,x:numb
  const shortDate=dayDate.toLocaleDateString('ms-MY',{day:'numeric',month:'short',timeZone:'UTC'});
  const head=detail?65:43;
  const pad=detail?12:7;
- if(d===0){heroText(ctx,'Pra-Ramadan',x+pad,y+8,w-2*pad-26,detail?25:16,calendarColors.green,'normal','Georgia, serif');text(ctx,shortDate,x+pad,y+(detail?34:26),detail?18:13,colors.muted,600)}
+ if(d===0){heroText(ctx,'30 Syaaban · Mlm 1',x+pad,y+8,w-2*pad-26,detail?25:16,calendarColors.green,'normal','Georgia, serif');text(ctx,shortDate,x+pad,y+(detail?34:26),detail?18:13,colors.muted,600)}
  else{
   ctx.font='normal '+(detail?38:30)+'px Georgia, serif';const numWidth=ctx.measureText(String(d)).width;
   heroText(ctx,String(d),x+pad,y+6,detail?70:50,detail?38:30,entries.length||notes?calendarColors.green:calendarColors.muted,'normal','Georgia, serif');

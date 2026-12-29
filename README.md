@@ -86,3 +86,10 @@ Rujukan rasmi:
 - Vite mengimbas `index.html` sahaja untuk dependency optimization.
 - Jika Finder mencipta salinan seperti `index 2.html`, alihkan salinan itu ke folder backup di luar projek. Apabila upgrade, ekstrak ZIP ke folder kosong dahulu, jangan pilih Keep Both untuk fail source. Kekalkan folder .git bagi workflow repositori asal.
 - Gunakan origin/port yang sama (contoh http://localhost:5173) untuk akses localStorage sedia ada. Hentikan dev server lama menggunakan Ctrl+C sebelum menjalankan yang baharu.
+
+## v3.3.0 — Gambar petugas: buang latar secara automatik
+
+- Petugas → pilih profil → muat naik gambar. Model mengesan individu utama, mengasingkan latar, mengekalkan tubuh/wajah, dan merapatkan ruang kosong dengan margin putih. Semak pratonton Asal / Latar putih, kemudian klik **Simpan gambar**. Gambar sebelumnya kekal selagi tidak disahkan.
+- Gambar lama boleh diproses melalui **Buang latar gambar sedia ada**. Semua poster dan jadual menggunakan gambar tersimpan; foto/logo lain tidak diubah. Pilih gambar seorang individu yang jelas. Model boleh tersalah mengesan bahagian kompleks, maka semak hasilnya dan cuba gambar lain jika perlu.
+- MediaPipe Tasks Vision 0.10.14 berjalan dalam browser. Model Selfie Segmenter disediakan dari aset laman ini, bukan API upload foto pihak ketiga. WASM pertama kali perlu dimuat turun (~9 MB); selepas cache tersedia ia boleh diproses offline. Tiada API key diperlukan. Model: https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite (SHA-256: 191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b). MediaPipe: https://github.com/google-ai-edge/mediapipe (Apache-2.0).
+- `npm ci && npm run build` untuk update manual, atau GitHub Actions deploy seperti biasa. Storan dan format backup tidak diubah.

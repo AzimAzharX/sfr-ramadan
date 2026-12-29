@@ -50,7 +50,7 @@ function block(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width
 }
 function cover(ctx:CanvasRenderingContext2D,image:CanvasImageSource,x:number,y:number,w:number,h:number){
  const img=image as HTMLImageElement;const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)return;
- const scale=Math.max(w/iw,h/ih),sw=w/scale,sh=h/scale;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(image,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h);ctx.restore();
+ const scale=Math.max(w/iw,h/ih),sw=w/scale,sh=h/scale;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(image,(iw-sw)/2,Math.max(0,(ih-sh)*.08),sw,sh,x,y,w,h);ctx.restore();
 }
 function portrait(ctx:CanvasRenderingContext2D,e:Entry,x:number,y:number,w:number,h:number,images:Map<string,CanvasImageSource>){
  const source=e.person?.photo?images.get(e.person.photo):undefined;
@@ -162,7 +162,7 @@ function heroPortrait(ctx:CanvasRenderingContext2D,e:Entry,x:number,y:number,w:n
  if(source){
   const img=source as HTMLImageElement,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
   if(iw&&ih){
-   // Preserve the whole portrait. Transparent PNG/WebP works as cutout without background removal.
+   // Preserve the whole portrait. White-background portraits generated in the directory are used unchanged.
    const scale=Math.min(w/iw,h/ih);const dw=iw*scale,dh=ih*scale;
    ctx.drawImage(source,x+(w-dw)/2,y+(ih<=iw?(h-dh)/2:h-dh),dw,dh);
   }

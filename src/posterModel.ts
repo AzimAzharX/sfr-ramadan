@@ -19,6 +19,13 @@ export function availablePrograms(r:RamadanData,day:number):ProgramId[]{
  const entries=dayEntries(r,day);
  return programOptions.filter(p=>p.id==='terawih'||p.id==='khas'&&!!r.notes[day]?.trim()||p.id==='tazkirah'&&dayStatus(r,day).tazkirah||entries.some(e=>(p.roles as readonly Role[]).includes(e.role))).map(p=>p.id);
 }
+// Only process people who actually appear on this poster, including old profiles.
+export function posterPhotoTargets(r:RamadanData,c:PosterConfig):Person[]{
+ const rolesForDay=c.mode==='daily'?new Set<Role>(programOptions.filter(p=>c.programs.includes(p.id)).flatMap(p=>p.roles as readonly Role[])):undefined;
+ const selectedDays=new Set(c.mode==='daily'?[c.day]:c.days);
+ const ids=new Set(r.assignments.filter(a=>selectedDays.has(a.day)&&(!rolesForDay||rolesForDay.has(a.role))).map(a=>a.personId));
+ return r.people.filter(p=>ids.has(p.id)&&!!p.photo);
+}
 const colors={dark:'#0a322a',deep:'#08261f',green:'#125342',gold:'#dfbd71',cream:'#f7f2e8',ink:'#163b31',muted:'#536c61',line:'#d6cdb7',white:'#fffdf8',pale:'#e6eee8'};
 const font=(size:number,weight=500)=>(weight>=600?'bold':'normal')+' '+size+'px Arial, Helvetica, sans-serif';
 function rr(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,fill:string,stroke?:string){
@@ -157,16 +164,18 @@ function crest(ctx:CanvasRenderingContext2D,logo:CanvasImageSource|undefined){
 function heroPortrait(ctx:CanvasRenderingContext2D,e:Entry,x:number,y:number,w:number,h:number,images:Map<string,CanvasImageSource>){
  const source=e.person?.photo?images.get(e.person.photo):undefined;
  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,18);ctx.clip();
- const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#1f4691');g.addColorStop(1,'#081834');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
- glow(ctx,x+w/2,y+h*.52,Math.max(w,h)*.65,'rgba(133,171,255,.53)');
  if(source){
+  // Use the same solid white as the processed portrait, not a blue empty strip.
+  ctx.fillStyle='#ffffff';ctx.fillRect(x,y,w,h);
   const img=source as HTMLImageElement,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
   if(iw&&ih){
    // Preserve the whole portrait. White-background portraits generated in the directory are used unchanged.
    const scale=Math.min(w/iw,h/ih);const dw=iw*scale,dh=ih*scale;
-   ctx.drawImage(source,x+(w-dw)/2,y+(ih<=iw?(h-dh)/2:h-dh),dw,dh);
+   ctx.drawImage(source,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
   }
  }else{
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#1f4691');g.addColorStop(1,'#081834');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  glow(ctx,x+w/2,y+h*.52,Math.max(w,h)*.65,'rgba(133,171,255,.53)');
   const initials=e.person?e.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase():'—';
   text(ctx,initials,x+w/2,y+h*.35,Math.min(w,h)*.29,navy.pale,700,'center');
  }

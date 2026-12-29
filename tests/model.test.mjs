@@ -96,7 +96,17 @@ test('program selection uses scheduled assignments + manual notes',()=>{
  r=replaceSchedule(r,parseSchedule(parseDelimited('Bil. Ramadan,Imam,Bilal,Kuliah Subuh,Program Khas\n1,Imam A,Bilal B,Ustaz C,Khatam Al-Quran'),r)).data;
  assert.deepEqual(availablePrograms(r,1),['terawih','subuh','khas']);assert.equal(dayEntries(r,1).length,3);
 });
-import {schedulePositions} from '../src/posterModel.ts';
+import {schedulePositions,posterPhotoTargets} from '../src/posterModel.ts';
+test('poster photo targets include unprocessed legacy profiles and exclude unrelated people',()=>{
+ let r=initialRamadan();
+ r=replaceSchedule(r,parseSchedule(parseDelimited('Bil. Ramadan,Imam,Bilal,Kuliah Subuh\n17,Imam Lama,Bilal Baru,Penceramah Lain\n18,Imam Lain,,'),r)).data;
+ r.people=r.people.map(p=>({...p,photo:'data:image/webp;base64,'+p.id,...(p.name==='Bilal Baru'?{photoProcessed:true}:{})}));
+ assert.ok(validRamadan(r));assert.deepEqual(unpack(pack(r)),r);
+ const daily=posterPhotoTargets(r,{mode:'daily',day:17,programs:['terawih']});
+ assert.deepEqual(daily.map(p=>p.name).sort(),['Bilal Baru','Imam Lama']);assert.equal(daily.find(p=>p.name==='Imam Lama').photoProcessed,undefined);
+ assert.deepEqual(posterPhotoTargets(r,{mode:'schedule',days:[18],detail:true}).map(p=>p.name),['Imam Lain']);
+ assert.equal(posterPhotoTargets(r,{mode:'schedule',days:[17,18],detail:false}).length,4);
+});
 test('calendar poster aligns Pra-Ramadan and every date to real weekday, with six rows when needed',()=>{
  const r=initialRamadan(),all=Array.from({length:r.length+1},(_,i)=>i);
  const full=schedulePositions(r,all);

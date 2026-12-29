@@ -3,7 +3,7 @@ export const roles = [
   'Penceramah Kuliah Subuh', 'Bilal Terawih', 'Penceramah Kuliah Lain',
 ] as const;
 export type Role = typeof roles[number];
-export type Person = { id: string; name: string; photo: string; roles: Role[] };
+export type Person = { id: string; name: string; photo: string; roles: Role[]; photoProcessed?: boolean };
 export type Assignment = {
   id: string; day: number; role: Role; personId: string;
   rate: number | null; paid: number; paidDate: string; reference: string;
@@ -57,7 +57,7 @@ export function validRamadan(v:unknown, nested=false):v is RamadanData {
     (r.previousImport===undefined||(!nested&&validRamadan(r.previousImport,true)))&&
     (r.personRates===undefined||(r.personRates!==null&&typeof r.personRates==='object'&&Object.values(r.personRates).every(x=>x&&typeof x==='object'&&Object.entries(x).every(([k,v])=>validRole(k as Role)&&(v===null||cash(v))))))&&
     Object.entries(r.rates).every(([k,x])=>validRole(k as Role)&&cash(x))&&Object.values(r.notes).every(str)&&
-    r.people.every(p=>p&&str(p.id)&&str(p.name)&&str(p.photo)&&Array.isArray(p.roles)&&p.roles.every(validRole))&&new Set(r.people.map(p=>p.id)).size===r.people.length&&
+    r.people.every(p=>p&&str(p.id)&&str(p.name)&&str(p.photo)&&(p.photoProcessed===undefined||typeof p.photoProcessed==='boolean')&&Array.isArray(p.roles)&&p.roles.every(validRole))&&new Set(r.people.map(p=>p.id)).size===r.people.length&&
     r.assignments.every(a=>a&&str(a.id)&&Number.isInteger(a.day)&&a.day>=0&&a.day<=r.length&&validRole(a.role)&&r.people.some(p=>p.id===a.personId&&p.roles.includes(a.role))&&(a.rate===null||cash(a.rate))&&cash(a.paid)&&a.paid<=(a.rate??0)&&str(a.paidDate)&&str(a.reference))&&
     new Set(r.assignments.map(a=>a.id)).size===r.assignments.length&&new Set(r.assignments.map(a=>a.day+'|'+a.role+'|'+a.personId)).size===r.assignments.length;
 }

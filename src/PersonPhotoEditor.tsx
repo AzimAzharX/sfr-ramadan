@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 
-export default function PersonPhotoEditor({photo,onSave}:{photo:string;onSave:(value:string)=>void}){
+export default function PersonPhotoEditor({photo,processed,onSave}:{photo:string;processed?:boolean;onSave:(value:string)=>void}){
  const [message,setMessage]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[preview,setPreview]=useState<{original:string;photo:string}|null>(null);
  const [source,setSource]=useState<File|string|null>(null);const request=useRef(0);
  useEffect(()=>()=>{request.current++;},[]);
@@ -14,6 +14,7 @@ export default function PersonPhotoEditor({photo,onSave}:{photo:string;onSave:(v
  return <div className="person-photo-editor">
   <label className="field"><span>Gambar petugas · Auto buang latar</span><input type="file" accept="image/jpeg,image/png,image/webp,image/*" disabled={busy} onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)void process(file);}}/></label>
   <p className="muted">Gambar diproses pada peranti, dengan latar putih. Semak hasil sebelum menyimpan.</p>
+  {photo&&!busy&&!preview&&!error&&<p className="muted">{processed?'✓ Latar putih telah disimpan.':'Gambar sedia ada akan dibuang latar secara automatik semasa menjana poster.'}</p>}
   {busy&&<p className="photo-progress" role="status"><span className="photo-spinner" aria-hidden="true"/>{message}</p>}
   {error&&<p className="warning photo-error" role="alert">{error} Gambar sedia ada tidak diubah.</p>}
   {preview&&<div className="photo-comparison"><figure><img src={preview.original} alt="Gambar sebelum diproses"/><figcaption>Asal</figcaption></figure><figure><img src={preview.photo} alt="Gambar dengan latar putih"/><figcaption>Latar putih</figcaption></figure></div>}

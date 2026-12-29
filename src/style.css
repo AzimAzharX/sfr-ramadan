@@ -120,3 +120,54 @@ input[type=file]::file-selector-button{background:#2a4738;color:#e0f4e8}
 .calendar-hijri-month{font-size:10px;line-height:1.05;font-weight:650}.calendar-night{font-size:11px;font-weight:750;line-height:1.1;text-align:center}.calendar-day{min-height:146px}.calendar-day.first-night{box-shadow:inset 0 0 0 2px #c7a44e}.calendar-top>.muted{font-size:12px}.night-label{display:block;color:var(--gold);font-size:13px;margin:3px 0}
 .repeat-section{margin:20px 0;padding:14px;background:#12251c;box-shadow:none;border:1px solid var(--line);border-radius:12px}.repeat-count{color:var(--gold);font-size:14px;white-space:nowrap}.repeat-card{border:1px solid var(--line);background:#1a3025;border-radius:10px;padding:12px;margin:9px 0}.repeat-head{display:flex;align-items:center;gap:10px}.repeat-head small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.repeat-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.repeat-chip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;font-size:12px;padding:8px;min-width:0;max-width:100%}.repeat-chip small{font-size:10px;color:var(--muted);white-space:normal}.repeat-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0 13px}.repeat-pick{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:55px;padding:5px 1px;background:#243b30;border:1px solid var(--line);font-size:14px}.repeat-pick small{font-size:9px;line-height:1.1}.repeat-pick.chosen{background:#197c62;border-color:#9ae5b8}.repeat-pick.assigned{opacity:.55}
 @media(max-width:760px){.calendar-day,.calendar-day.empty{min-height:121px;padding:6px 1px;gap:2px}.calendar-number{font-size:23px}.calendar-hijri-month{font-size:8px}.calendar-night{font-size:8px}.calendar-top>.muted{font-size:10px}.person-toggle .avatar{width:54px;height:54px}.repeat-section{padding:9px}.repeat-picker{gap:3px}.repeat-pick{min-height:50px;font-size:12px}.repeat-pick small{font-size:8px}.jakim-date{padding:11px}.jakim-hijri{font-size:18px}.jakim-links{max-width:105px}.profile-icon-preview{flex-wrap:wrap}}
+
+/* Detailed Ramadan roster — calendar on desktop and list on small devices. */
+.calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 11px}
+.calendar-toolbar h3{font-size:20px}.calendar-toolbar p{font-size:12px;margin:4px 0 0}
+.calendar-view-switch{display:inline-flex;padding:3px;gap:3px;background:#0f2018;border:1px solid var(--line);border-radius:9px;flex-shrink:0}
+.calendar-view-switch button{font-size:12px;font-weight:650;margin:0;min-height:35px;padding:6px 11px;background:transparent;color:var(--muted);border:1px solid transparent;white-space:nowrap}
+.calendar-view-switch button[aria-pressed=true]{background:#1e5944;color:#e9fff2;border-color:#39785e}
+.calendar-scroll{overflow-x:auto;padding:4px 4px 6px;margin:0 -4px;scrollbar-color:#47695a #102019}
+.calendar-scroll-hint{display:none;font-size:11px;margin:0 0 5px}
+.full-roster-calendar{min-width:870px;gap:8px}
+.calendar-roster-day,.calendar-roster-day.empty{align-items:stretch;text-align:left;gap:5px;padding:10px 8px;border-radius:10px;min-height:162px;overflow:visible}
+.roster-date-head{display:flex;align-items:center;gap:6px;min-width:0}
+.roster-date-head .calendar-number{font-size:30px;line-height:1.04}
+.roster-date-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.roster-date-text .calendar-hijri-month{font-size:10px;line-height:1.1;font-weight:750}
+.roster-date-text .calendar-date{font-size:11px;line-height:1.1}
+.calendar-roster-day .calendar-night{font-size:10px;line-height:1.2;text-align:left;opacity:.93;font-weight:650}
+.roster-status{display:flex;align-items:center;gap:4px;align-self:flex-start;border-radius:4px;padding:3px 5px;font-size:10px;font-weight:720;line-height:1.15;background:#e7eee9;color:#345849}
+.status-point{height:6px;width:6px;border-radius:50%;background:#86a293;flex:none}
+.calendar-roster-day.complete .roster-status{background:#23785c;color:#e1f6e8}
+.calendar-roster-day.complete .status-point{background:#b2ecc3}
+.calendar-roster-day.partial .roster-status{background:#e9cc76;color:#654b09}
+.calendar-roster-day.partial .status-point{background:#986b1e}
+.calendar-assignments{display:flex;flex-direction:column;gap:7px;margin-top:3px;border-top:1px solid #25473528;padding-top:8px}
+.calendar-roster-day.complete .calendar-assignments{border-color:#ffffff30}
+.calendar-assignment{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.calendar-assignment .avatar{width:32px;height:32px;border:1px solid #c8d5c9;box-shadow:0 1px 3px #0001}
+.calendar-assignment .avatar.initials{font-size:9px;border:1px solid #a5c2b1;background:#d7e6dc;color:#28503d;font-weight:800;display:inline-flex;justify-content:center;align-items:center}
+.roster-person-text{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.roster-role{font-size:9px;line-height:1.15;opacity:.84;white-space:normal;overflow-wrap:anywhere}
+.roster-name{font-size:11.5px;line-height:1.22;font-weight:730;white-space:normal;overflow-wrap:anywhere;display:block}
+.roster-empty{font-size:11px;opacity:.63;line-height:1.2;margin-top:8px}
+.roster-remarks{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:5px;min-width:0}
+.roster-remarks .calendar-program{white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:10px}
+.roster-remarks .calendar-remark{font-size:10px;white-space:normal}
+.roster-list-calendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.roster-list-calendar .calendar-roster-day,.roster-list-calendar .calendar-roster-day.empty{padding:13px;min-height:unset;gap:7px}
+.roster-list-calendar .roster-date-head{gap:10px}
+.roster-list-calendar .roster-date-head .calendar-number{font-size:33px}
+.roster-list-calendar .roster-date-text .calendar-hijri-month{font-size:12px}
+.roster-list-calendar .roster-date-text .calendar-date{font-size:12px}
+.roster-weekday{font-size:12px;font-weight:680;margin-left:auto;opacity:.9;padding-right:9px}
+.roster-list-calendar .calendar-night{font-size:12px}
+.roster-list-calendar .roster-status{font-size:11px}
+.roster-list-calendar .calendar-assignments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.roster-list-calendar .calendar-assignment .avatar{height:42px;width:42px}
+.roster-list-calendar .roster-role{font-size:11px}
+.roster-list-calendar .roster-name{font-size:13px}
+.roster-list-calendar .roster-empty{font-size:12px;margin-top:3px}
+@media(max-width: 960px){.calendar-scroll-hint{display:block}}
+@media(max-width:760px){.roster-list-calendar{grid-template-columns:minmax(0,1fr);gap:11px}.calendar-toolbar{align-items:flex-start;flex-direction:column;gap:9px}.calendar-toolbar h3{font-size:18px}.calendar-view-switch{width:100%}.calendar-view-switch button{flex:1;font-size:12px;min-height:36px}.full-roster-calendar{min-width:1020px}.full-roster-calendar .calendar-roster-day,.full-roster-calendar .calendar-roster-day.empty{padding:9px 8px;min-height:165px;border-radius:10px}.roster-list-calendar .calendar-assignments{grid-template-columns:minmax(0,1fr);gap:11px}.roster-list-calendar .calendar-roster-day,.roster-list-calendar .calendar-roster-day.empty{padding:13px}.roster-list-calendar .calendar-assignment .avatar{width:43px;height:43px}.roster-list-calendar .roster-name{font-size:14px}.roster-list-calendar .roster-role{font-size:11px}.roster-list-calendar .roster-remarks .calendar-remark,.roster-list-calendar .roster-remarks .calendar-program{font-size:11px}}

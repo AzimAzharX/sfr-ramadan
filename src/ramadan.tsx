@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react';
-import {roles, type Role, type RamadanData, type Assignment, type Person,uid,dateFor,days,hijri,dayLabel,nightLabel,terawihNight,displayDate,money,parseAmount,dayStatus,rateFor} from './ramadanModel';
+import {roles, type Role, type RamadanData, type Assignment, type Person,uid,dateFor,days,hijri,nightLabel,displayDate,money,parseAmount,dayStatus,rateFor} from './ramadanModel';
 import {jsPDF} from 'jspdf';
 import ScheduleImport from './ScheduleImport';
 import PaymentsView from './PaymentsView';
@@ -7,6 +7,7 @@ import PosterView from './PosterView';
 import PersonPhotoEditor from './PersonPhotoEditor';
 import ProfileAvatar from './ProfileAvatar';
 import RepeatAssignments from './RepeatAssignments';
+import RamadanCalendar from './RamadanCalendar';
 export type RamadanView='schedule'|'people'|'payments'|'poster'|'settings';
 
 type Props={view:RamadanView;navigate:(v:RamadanView)=>void;data:RamadanData; update:(f:(r:RamadanData)=>RamadanData)=>void; speakers:{name:string;photo:string}[];logo:string;setLogo:(f:File|undefined)=>void;removeLogo:()=>void};
@@ -43,15 +44,7 @@ export default function Ramadan({data:r,update,speakers,view,navigate,logo,setLo
    <div><span className="summary-dot empty-status"/><strong>{days(r).filter(d=>dayStatus(r,d).status==='empty').length}</strong><small>Kosong</small></div>
    <div><span className="summary-dot tazkirah-status"/><strong>{days(r).filter(d=>dayStatus(r,d).tazkirah).length}</strong><small>Tazkirah</small></div>
   </div>
-  <div className="calendar-top"><h3>Pilih hari</h3><span className="muted">Tarikh Hijrah / malam selepas Maghrib</span></div>
-  <div className="ramadan-calendar" aria-label="Pilih hari Ramadan">
-   {['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'].map(d=><div className="weekday" key={d}>{d}</div>)}
-   {Array.from({length:(new Date(dateFor(r.start,0)+'T12:00:00Z').getUTCDay()+6)%7},(_,i)=><div aria-hidden="true" key={'spacer'+i}/>)}
-   {days(r).map(d=>{const state=dayStatus(r,d);const date=dateFor(r.start,d);const short=new Date(date+'T12:00:00Z').toLocaleDateString('ms-MY',{day:'numeric',month:'short',timeZone:'UTC'});return <button key={d} className={'calendar-day '+state.status+(d===0?' first-night':'')+(state.lastTen?' last-ten':'')+(selected===d?' active-day':'')} aria-label={dayLabel(d,r.length)+', '+displayDate(date)+', '+state.label+(state.tazkirah?', Tazkirah Terawih':'')+(state.lastTen?', 10 malam terakhir':'')} aria-pressed={selected===d} onClick={()=>setDay(d)}>
-    <span className="calendar-number">{d===0?30:d}</span><span className="calendar-hijri-month">{d===0?'Syaaban':'Ramadan'}</span><span className="calendar-date">{short}</span><span className="calendar-night">{terawihNight(d,r.length)!==null?'Malam '+terawihNight(d,r.length):'Akhir Ramadan'}</span><span className="staff-line"><i className={state.imam?'set':''}/><i className={state.bilal?'set':''}/></span><span className="calendar-status">{state.label}</span>
-    {state.tazkirah&&<span className="calendar-remark">Tazkirah</span>}{r.notes[d]?.trim()&&<span className="calendar-program">Program</span>}
-   </button>})}
-  </div>
+  <RamadanCalendar data={r} selected={selected} chooseDay={d=>{setDay(d);document.getElementById('butiran-hari')?.scrollIntoView({behavior:'smooth',block:'start'})}}/>
   <div className="calendar-legend"><span><i className="key complete"/>Imam &amp; bilal lengkap</span><span><i className="key partial"/>Salah seorang diisi</span><span><i className="key empty-status"/>Kedua-duanya kosong</span><span><i className="key tazkirah-status"/>Tazkirah Terawih</span><span><i className="key last-ten-key"/>10 malam terakhir</span></div>
   <div className="schedule-divider" id="butiran-hari"><div><h3>Butiran hari dipilih</h3><p className="muted">{r.assignments.length} tugasan keseluruhan</p></div><div className="button-row"><button className="secondary" onClick={()=>switchView('people')}>Urus petugas</button><button className="secondary" onClick={()=>{setPosterMode('daily');navigate('poster')}}>Poster hari ini</button></div></div>
   <div className="day-heading"><button className="secondary" disabled={selected===0} onClick={()=>setDay(selected-1)} aria-label="Hari sebelum">‹</button><div><h3>{hijri(selected)}</h3><strong className="night-label">{nightLabel(selected,r.length)}</strong><p>{displayDate(dateFor(r.start,selected))}</p></div><button className="secondary" disabled={selected===r.length} onClick={()=>setDay(selected+1)} aria-label="Hari selepas">›</button></div>

@@ -113,3 +113,23 @@ Rujukan rasmi:
 - Paparan Senarai menjadi lalai pada telefon; Kalendar masih boleh dipilih dengan tatal mendatar. Semua nama dipaparkan tanpa dipotong, dan inisial digunakan jika gambar belum tersedia.
 - Status imam/bilal, tazkirah, program khas dan penanda 10 malam terakhir dikekalkan. Klik hari untuk terus ke butiran tugasan.
 - Tiada perubahan format data, storan, saguhati, backup atau database.
+
+## Database Supabase (v3.5.0)
+
+Project SFR Ramadan: `yxdwqktvortwxpjprhjo` (Singapore), berasingan daripada database Kelas Mengaji. Migration SQL telah diterapkan pada projek ini dan disimpan bersama arkib konfigurasi peribadi; jangan jalankan sekali lagi pada database yang sama.
+
+### Setup pertama (admin sahaja)
+
+1. Pada Mac yang mempunyai semua petugas/jadual sebenar, buka SFR Ramadan dan eksport JSON dari tab **Backup**. Simpan salinan Google Drive juga sebelum kemas kini.
+2. Dalam [Supabase Authentication → Users](https://supabase.com/dashboard/project/yxdwqktvortwxpjprhjo/auth/users), ciptakan akaun admin yang telah dibenarkan dalam senarai akses private Supabase dengan kata laluan aplikasi yang kukuh dan unik, dan sahkan pemilikan e-mel. Jangan guna kata laluan Gmail. Jangan kongsikan kata laluan dalam repo, chat atau frontend. Kekalkan pengesahan e-mel di Auth; RLS memerlukan akaun rasmi yang disahkan.
+3. Selepas v3.5.0 dideploy ke URL GitHub Pages yang sama, pada Mac buka **Backup → Database Supabase**. Log masuk dengan akaun tadi.
+4. Jika status cloud menyatakan *Belum ada data*, tekan **Muat naik data asal** dan semak bilangan petugas/tugasan sebelum mengesahkan. Jangan mulakan dari telefon kosong.
+5. Pada telefon, buka website yang sama → Backup → Database Supabase → Log masuk → **Muat turun cloud**. Eksport data lokal sebelum menggantikannya jika peranti sudah ada data.
+6. Selepas mengubah jadual/petugas/saguhati, pilih **Simpan perubahan ke cloud**. Pada peranti lain, pilih **Muat turun cloud** sebelum mengedit versi baharu. Operasi ini manual; tiada penyelarasan automatik background.
+
+Data disimpan sebagai snapshot ber-versi untuk mengekalkan format backup sedia ada, gambar yang dideduplicate, tetapan, arkib jadual, kadar dan status bayaran. Konflik revision (peranti lain telah menyimpan versi baharu) tidak akan menimpa cloud. Eksport JSON lokal dan semak perubahan sebelum muat turun versi terbaru. View SQL `sfr_petugas`, `sfr_jadual` dan `sfr_saguhati` hanya untuk bacaan admin. Bucket `sfr-petugas` adalah private dan tersedia untuk peralihan imej berasingan pada masa hadapan; versi ini menyimpan gambar sebagai sebahagian snapshot. Hanya publishable key boleh berada dalam frontend; service-role key tidak digunakan. Sesi login disimpan dalam memori (log masuk semula selepas reload). Log keluar tidak memadam data lokal. Gunakan peranti admin sendiri sahaja; jangan publish fail JSON yang mengandungi telefon, no plat atau bayaran.
+
+Jika akaun GitHub dipindah, kekalkan Supabase project URL dan publishable key. Tidak perlu migrasi database semata-mata kerana URL website berubah; eksport JSON daripada URL lama dahulu kerana browser menyimpan data lokal berasingan mengikut origin.
+
+
+Ujian: `npm run test` dan `npm run build`. Ujian browser tambahan `tests/cloud-sync.browser.cjs` menggunakan respons Supabase palsu sepenuhnya (tidak menulis ke cloud sebenar); jalankan dengan Playwright/Chromium dan preview lokal pada port 4218, atau tetapkan `SFR_TEST_ORIGIN` dan `CHROMIUM_EXECUTABLE`.
